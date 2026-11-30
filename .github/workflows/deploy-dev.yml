@@ -1,0 +1,20 @@
+# DEV landscape, default space: every merge into `dev` is deployed. Devs check their change there,
+# then label the merged PR `verified-in-dev` for the Release Manager.
+name: Deploy DEV
+
+on:
+  push:
+    branches: [dev]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/dev'
+    uses: ./.github/workflows/deploy-reusable.yml
+    with:
+      environment: dev
+      mtaext: deploy/dev.mtaext
+    secrets: inherit

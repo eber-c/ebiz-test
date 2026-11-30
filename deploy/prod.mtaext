@@ -1,0 +1,5 @@
+# PROD landscape. BTP subaccount EbizS4HProd (proposed name). Deployed from GitHub branch
+# `main` through GitHub environment `production`, after the Release Approver approves.
+_schema-version: '3.1'
+ID: ebiz-test.prod
+extends: ebiz-test

@@ -1,0 +1,35 @@
+_schema-version: '3.1'
+ID: ebiz-test
+# release/A.B.C.D needs version A.B.C here and in package.json (scripts/ci/release-version.js).
+version: 1.0.0
+description: Demo CAP app that lists S/4HANA customers. Deployment is mocked in this repository.
+parameters:
+  enable-parallel-deployments: true
+
+build-parameters:
+  before-all:
+    - builder: custom
+      commands:
+        - npx cds build --production
+
+modules:
+  - name: ebiz-test-srv
+    type: nodejs
+    path: gen/srv
+    parameters:
+      buildpack: nodejs_buildpack
+      # The route carries the CF space, so a second space in the same subaccount
+      # (dev-next, qa-next) gets its own host.
+      routes:
+        - route: ebiz-test-${space}.${default-domain}
+    build-parameters:
+      builder: npm
+    requires:
+      - name: ebiz-test-destination
+
+resources:
+  - name: ebiz-test-destination
+    type: org.cloudfoundry.managed-service
+    parameters:
+      service: destination
+      service-plan: lite

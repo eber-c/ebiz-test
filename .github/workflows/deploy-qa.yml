@@ -1,0 +1,35 @@
+# QA landscape, default space: UI/UX review and QA testing of the current release. Only the
+# branch named in repository variable QA_RELEASE_BRANCH (e.g. release/1.0.0.0) deploys here.
+name: Deploy QA
+
+on:
+  push:
+    branches: ['release/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Check release branch
+    if: vars.QA_RELEASE_BRANCH != '' && github.ref_name == vars.QA_RELEASE_BRANCH
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      # mta.yaml / package.json must carry A.B.C for release/A.B.C.D.
+      - name: Check version
+        env:
+          BRANCH: ${{ github.ref_name }}
+        run: node scripts/ci/release-version.js "$BRANCH"
+
+  deploy:
+    needs: check
+    uses: ./.github/workflows/deploy-reusable.yml
+    with:
+      environment: qa
+      mtaext: deploy/qa.mtaext
+    secrets: inherit

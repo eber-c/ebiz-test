@@ -1,0 +1,7 @@
+Customer;CustomerName;CustomerFullName;CustomerAccountGroup;PostingIsBlocked;DeletionIndicator;CreationDate
+10100001;Inlandskunde DE 1;Inlandskunde DE 1 GmbH;KUNA;false;false;2024-01-15
+10100002;Domestic US Customer 2;Domestic US Customer 2 Inc.;KUNA;false;false;2024-02-03
+10100003;Sunrise Outdoor;Sunrise Outdoor Supplies LLC;KUNA;true;false;2024-03-21
+10100004;Blue Harbor Foods;Blue Harbor Foods Ltd.;CPD;false;false;2024-05-09
+10100005;Northwind Traders;Northwind Traders Corp.;KUNA;false;true;2024-06-30
+10100006;Acme Industrial;Acme Industrial Equipment Co.;KUNA;false;false;2024-08-12

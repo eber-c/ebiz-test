@@ -1,0 +1,10 @@
+# DEV landscape, next-release space (temporary). BTP subaccount EbizS4HDev, extra CF space.
+# Deployed from GitHub branch `dev-next` through GitHub environment `dev-next`, only while a
+# next release is being prepared in parallel (docs/next-release-track.md).
+#
+# In the real app, a second copy in the same subaccount needs its own identity. The SAPS-4HANA
+# mta.yaml already derives xsappname, the SaaS registry appName and the route from ${space}, so
+# only the display name must differ here (and the space needs its own Credential Store).
+_schema-version: '3.1'
+ID: ebiz-test.dev-next
+extends: ebiz-test

@@ -1,0 +1,5 @@
+# DEV landscape, default space. BTP subaccount EbizS4HDev. Deployed from GitHub branch `dev`
+# through GitHub environment `dev`. Only stage differences belong here.
+_schema-version: '3.1'
+ID: ebiz-test.dev
+extends: ebiz-test

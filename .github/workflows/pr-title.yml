@@ -1,0 +1,35 @@
+# Required check `PR title`: every PR title (it becomes the squash commit) follows
+#   type(area): [S4-123] description
+# so each ticket's commits can be found and promoted. Rules: scripts/ci/check-pr-title.js.
+name: PR title
+
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize]
+  merge_group:
+    types: [checks_requested]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-title-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  title:
+    # Keep this job name stable: branch protection requires it by name.
+    name: PR title
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      # In a merge queue the title was already checked on the PR; the job only reports success.
+      - name: Checkout
+        if: github.event_name == 'pull_request'
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - name: Check title
+        if: github.event_name == 'pull_request'
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: node scripts/ci/check-pr-title.js "$TITLE"

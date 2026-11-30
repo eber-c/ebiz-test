@@ -1,0 +1,6 @@
+# QA landscape, next-release space (temporary). BTP subaccount EbizS4HQa, extra CF space.
+# Deployed from the GitHub branch named in variable QA_NEXT_RELEASE_BRANCH (e.g.
+# release/1.1.0.0) through GitHub environment `qa-next` (docs/next-release-track.md).
+_schema-version: '3.1'
+ID: ebiz-test.qa-next
+extends: ebiz-test

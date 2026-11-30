@@ -1,0 +1,93 @@
+# Shared deploy job, called by every Deploy workflow. BTP is not available for the demo, so the
+# Cloud Foundry steps are MOCKED: the job runs the tests, then prints the commands the real
+# pipeline (SAPS-4HANA deploy-reusable.yml) would run and writes a summary that names the
+# GitHub branch, the GitHub environment, the BTP subaccount and the CF space.
+#
+# GitHub still records a real deployment for the environment, so the repository's
+# Deployments page shows which commit is in which landscape, and the `production`
+# environment's required reviewer still has to approve.
+#
+# Each GitHub environment needs two variables (not secrets): BTP_SUBACCOUNT and CF_SPACE.
+name: Deploy (reusable, mocked BTP)
+
+on:
+  workflow_call:
+    inputs:
+      environment:
+        description: GitHub environment (dev, dev-next, qa, qa-next, production)
+        required: true
+        type: string
+      mtaext:
+        description: Stage extension descriptor
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    name: Deploy to ${{ inputs.environment }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: ${{ inputs.environment }}
+      url: ${{ github.server_url }}/${{ github.repository }}/commit/${{ github.sha }}
+    concurrency:
+      group: deploy-${{ inputs.environment }}
+      cancel-in-progress: false
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Test
+        run: npm test
+
+      - name: Check the landscape variables
+        env:
+          SUBACCOUNT: ${{ vars.BTP_SUBACCOUNT }}
+          SPACE: ${{ vars.CF_SPACE }}
+          ENVIRONMENT: ${{ inputs.environment }}
+        run: |
+          if [ -z "$SUBACCOUNT" ] || [ -z "$SPACE" ]; then
+            echo "::error::Set the variables BTP_SUBACCOUNT and CF_SPACE on the GitHub environment '$ENVIRONMENT' (Settings > Environments)."
+            exit 1
+          fi
+
+      - name: Deploy to Cloud Foundry (mocked)
+        env:
+          ENVIRONMENT: ${{ inputs.environment }}
+          MTAEXT: ${{ inputs.mtaext }}
+          SUBACCOUNT: ${{ vars.BTP_SUBACCOUNT }}
+          SPACE: ${{ vars.CF_SPACE }}
+          BRANCH: ${{ github.ref_name }}
+          SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          version=$(node -p "require('./package.json').version")
+          echo "BTP is mocked for this demo. The real pipeline would run:"
+          echo "  mbt build -p=cf --mtar app.mtar"
+          echo "  cf auth                                   # login from the '$ENVIRONMENT' environment's secrets"
+          echo "  cf target -s $SPACE                       # in BTP subaccount $SUBACCOUNT"
+          echo "  cf deploy mta_archives/app.mtar -e $MTAEXT -f --retries 2 --delete-services=false"
+          {
+            echo "### Deployed (mocked) to $SUBACCOUNT / $SPACE"
+            echo ""
+            echo "| Where | Name |"
+            echo "| :--- | :--- |"
+            echo "| GitHub branch | \`$BRANCH\` |"
+            echo "| GitHub environment | \`$ENVIRONMENT\` |"
+            echo "| BTP subaccount | **$SUBACCOUNT** |"
+            echo "| CF space | **$SPACE** |"
+            echo "| App version | $version |"
+            echo "| Commit | $SHA |"
+          } >> "$GITHUB_STEP_SUMMARY"

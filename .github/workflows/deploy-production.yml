@@ -1,0 +1,94 @@
+# PROD landscape. `main` only receives the current release branch, through a merge-commit PR that
+# the Release Approver approves and merges. Before the (mocked) deploy, the guard proves that:
+#   - HEAD is a merge whose second parent is the tip of exactly one release/* branch;
+#   - that branch is the current release (QA_RELEASE_BRANCH), not the next one being prepared;
+#   - the merged tree is identical to that release (production gets what QA tested);
+#   - mta.yaml / package.json carry the release's version and its tag does not exist yet.
+# The deploy job then waits for the `production` environment approval. Afterwards the tag
+# vA.B.C.D is pushed.
+name: Deploy PROD
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  guard:
+    name: Check release merge
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      branch: ${{ steps.merge.outputs.branch }}
+      release: ${{ steps.version.outputs.release }}
+      tag: ${{ steps.version.outputs.tag }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 2
+
+      - name: Check that HEAD merges a release branch unchanged
+        id: merge
+        run: bash scripts/ci/check-release-merge.sh
+
+      - name: Check it is the current release
+        env:
+          BRANCH: ${{ steps.merge.outputs.branch }}
+          CURRENT: ${{ vars.QA_RELEASE_BRANCH }}
+        run: |
+          if [ "$BRANCH" != "$CURRENT" ]; then
+            echo "::error::$BRANCH is not the release in QA ($CURRENT). Ship the current release first, then switch QA_RELEASE_BRANCH."
+            exit 1
+          fi
+
+      - name: Check version and tag
+        id: version
+        env:
+          BRANCH: ${{ steps.merge.outputs.branch }}
+        run: |
+          set -euo pipefail
+          node scripts/ci/release-version.js "$BRANCH" > version.out
+          cat version.out >> "$GITHUB_OUTPUT"
+          tag=$(sed -n 's/^tag=//p' version.out)
+          if [ -n "$(git ls-remote --tags origin "refs/tags/$tag")" ]; then
+            echo "::error::Tag $tag already exists, so this release is already in production."
+            exit 1
+          fi
+          echo "Releasing $tag"
+
+  deploy:
+    needs: guard
+    uses: ./.github/workflows/deploy-reusable.yml
+    with:
+      environment: production
+      mtaext: deploy/prod.mtaext
+    secrets: inherit
+
+  tag:
+    name: Tag the release
+    needs: [guard, deploy]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - name: Create tag
+        env:
+          TAG: ${{ needs.guard.outputs.tag }}
+          RELEASE: ${{ needs.guard.outputs.release }}
+          BRANCH: ${{ needs.guard.outputs.branch }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -a "$TAG" "$GITHUB_SHA" -m "ebiz-test $RELEASE (from $BRANCH)"
+          git push origin "refs/tags/$TAG"
+          echo "Tagged $GITHUB_SHA as $TAG."

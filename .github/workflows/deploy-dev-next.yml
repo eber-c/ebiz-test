@@ -1,0 +1,21 @@
+# DEV landscape, next-release space (temporary): every merge into `dev-next` is deployed to the
+# extra CF space, so next-release work never changes what the current release is tested on.
+# Exists only while a next release is prepared in parallel; see docs/next-release-track.md.
+name: Deploy DEV-next
+
+on:
+  push:
+    branches: [dev-next]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/dev-next'
+    uses: ./.github/workflows/deploy-reusable.yml
+    with:
+      environment: dev-next
+      mtaext: deploy/dev-next.mtaext
+    secrets: inherit

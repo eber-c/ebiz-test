@@ -1,0 +1,5 @@
+# QA landscape, default space. BTP subaccount EbizS4HQa (proposed name). Deployed from the
+# GitHub branch named in variable QA_RELEASE_BRANCH through GitHub environment `qa`.
+_schema-version: '3.1'
+ID: ebiz-test.qa
+extends: ebiz-test

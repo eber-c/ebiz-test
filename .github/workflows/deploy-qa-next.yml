@@ -1,0 +1,46 @@
+# QA landscape, next-release space (temporary): the release being prepared in parallel. Only the
+# branch named in repository variable QA_NEXT_RELEASE_BRANCH (e.g. release/1.1.0.0) deploys here,
+# and never the branch that is in the default QA space. Delete the variable to retire the track.
+# See docs/next-release-track.md.
+name: Deploy QA-next
+
+on:
+  push:
+    branches: ['release/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Check next release branch
+    if: vars.QA_NEXT_RELEASE_BRANCH != '' && github.ref_name == vars.QA_NEXT_RELEASE_BRANCH
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - name: Check it is not the current release
+        env:
+          BRANCH: ${{ github.ref_name }}
+          CURRENT: ${{ vars.QA_RELEASE_BRANCH }}
+        run: |
+          if [ "$BRANCH" = "$CURRENT" ]; then
+            echo "::error::$BRANCH is the current release (QA_RELEASE_BRANCH). Delete QA_NEXT_RELEASE_BRANCH after the switch."
+            exit 1
+          fi
+
+      - name: Check version
+        env:
+          BRANCH: ${{ github.ref_name }}
+        run: node scripts/ci/release-version.js "$BRANCH"
+
+  deploy:
+    needs: check
+    uses: ./.github/workflows/deploy-reusable.yml
+    with:
+      environment: qa-next
+      mtaext: deploy/qa-next.mtaext
+    secrets: inherit
