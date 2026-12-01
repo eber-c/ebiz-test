@@ -14,6 +14,8 @@ permissions:
 jobs:
   deploy:
     if: github.ref == 'refs/heads/dev-next'
+    permissions:
+      contents: write # the simulated BTP records the deployment on the btp-sim branch
     uses: ./.github/workflows/deploy-reusable.yml
     with:
       environment: dev-next

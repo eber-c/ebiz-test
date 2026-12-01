@@ -1,14 +1,18 @@
 # Shared deploy job, called by every Deploy workflow. BTP is not available for the demo, so the
-# Cloud Foundry steps are MOCKED: the job runs the tests, then prints the commands the real
-# pipeline (SAPS-4HANA deploy-reusable.yml) would run and writes a summary that names the
-# GitHub branch, the GitHub environment, the BTP subaccount and the CF space.
+# deploy goes to a SIMULATED BTP (scripts/btp-sim, landscape in btp-sim/landscape.json):
+#   - `cf target` fails if BTP_SUBACCOUNT / CF_SPACE name a subaccount or space that does not exist;
+#   - the MTA and the stage .mtaext are checked and the CDS model is compiled (the `mbt build`);
+#   - the app is started with S/4 mocked and must answer GET /customers/Customers;
+#   - the deployment is recorded on the `btp-sim` branch, whose README shows which version,
+#     branch and commit run in every subaccount / space (the "BTP cockpit" of the demo).
+# The real commands (SAPS-4HANA deploy-reusable.yml) are listed in the job log.
 #
-# GitHub still records a real deployment for the environment, so the repository's
-# Deployments page shows which commit is in which landscape, and the `production`
+# GitHub still records a real deployment for the environment, and the `production`
 # environment's required reviewer still has to approve.
 #
 # Each GitHub environment needs two variables (not secrets): BTP_SUBACCOUNT and CF_SPACE.
-name: Deploy (reusable, mocked BTP)
+# Callers grant `contents: write` to the deploy job, to push the btp-sim branch.
+name: Deploy (reusable, simulated BTP)
 
 on:
   workflow_call:
@@ -23,7 +27,7 @@ on:
         type: string
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   deploy:
@@ -32,7 +36,7 @@ jobs:
     timeout-minutes: 15
     environment:
       name: ${{ inputs.environment }}
-      url: ${{ github.server_url }}/${{ github.repository }}/commit/${{ github.sha }}
+      url: ${{ github.server_url }}/${{ github.repository }}/tree/btp-sim
     concurrency:
       group: deploy-${{ inputs.environment }}
       cancel-in-progress: false
@@ -63,7 +67,7 @@ jobs:
             exit 1
           fi
 
-      - name: Deploy to Cloud Foundry (mocked)
+      - name: Deploy to the simulated BTP
         env:
           ENVIRONMENT: ${{ inputs.environment }}
           MTAEXT: ${{ inputs.mtaext }}
@@ -71,16 +75,21 @@ jobs:
           SPACE: ${{ vars.CF_SPACE }}
           BRANCH: ${{ github.ref_name }}
           SHA: ${{ github.sha }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           set -euo pipefail
-          version=$(node -p "require('./package.json').version")
-          echo "BTP is mocked for this demo. The real pipeline would run:"
+          echo "The real pipeline would run:"
           echo "  mbt build -p=cf --mtar app.mtar"
           echo "  cf auth                                   # login from the '$ENVIRONMENT' environment's secrets"
           echo "  cf target -s $SPACE                       # in BTP subaccount $SUBACCOUNT"
           echo "  cf deploy mta_archives/app.mtar -e $MTAEXT -f --retries 2 --delete-services=false"
+          echo
+          node scripts/btp-sim/cli.js deploy \
+            --environment "$ENVIRONMENT" --subaccount "$SUBACCOUNT" --space "$SPACE" --mtaext "$MTAEXT" \
+            --branch "$BRANCH" --commit "$SHA" --run "$RUN" --record "$RUNNER_TEMP/deployment.json"
+          version=$(node -p "require('./package.json').version")
           {
-            echo "### Deployed (mocked) to $SUBACCOUNT / $SPACE"
+            echo "### Deployed to $SUBACCOUNT / $SPACE (simulated BTP)"
             echo ""
             echo "| Where | Name |"
             echo "| :--- | :--- |"
@@ -90,4 +99,8 @@ jobs:
             echo "| CF space | **$SPACE** |"
             echo "| App version | $version |"
             echo "| Commit | $SHA |"
+            echo ""
           } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Record the deployment in the simulated landscape
+        run: bash scripts/btp-sim/publish-state.sh "$RUNNER_TEMP/deployment.json"
