@@ -1,9 +1,20 @@
 # Demo script
 
 Two scenarios on the demo app: a regular change that goes all the way to production, and
-next-release work done in parallel. BTP is mocked, so every "deploy" is a GitHub Actions run whose
-summary names the GitHub branch, the GitHub environment, the BTP subaccount and the CF space. The
-repository's **Deployments** page shows which commit is in which landscape.
+next-release work done in parallel.
+
+BTP is not available, so every deploy goes to a **simulated BTP** (`scripts/btp-sim`). The Deploy
+run checks the target subaccount and space, compiles the app, starts it with S/4 mocked and
+calls `/customers/Customers`. It then records the deployment on the **`btp-sim` branch**.
+Keep that branch open in a browser tab during the session: its README is the "BTP cockpit". It shows
+which version, GitHub branch and commit run in every subaccount and space. From a terminal:
+
+```sh
+npm run btp:status -- --remote     # the landscape as GitHub Actions left it
+npm run btp:deploy -- dev          # optional: a local simulated deploy, to show what a deploy does
+```
+
+The repository's **Deployments** page also lists each GitHub environment's last commit.
 
 Before the session, do the setup in [github-setup.md](github-setup.md). The roles are in brackets.
 One person can play them all if approvals are turned off; see the end of the setup.
@@ -56,7 +67,8 @@ gh pr merge <n> --squash --delete-branch
 ```
 
 **Deploy DEV** runs. Its summary shows branch `dev`, environment `dev`, subaccount **EbizS4HDev**
-and space **ebiz-dev**.
+and space **ebiz-dev**. Refresh the `btp-sim` branch: **EbizS4HDev / ebiz-dev** now shows the
+squash commit. Its subscriber, **EbizS4HDevSubscribe**, gets the change.
 
 **5. Check it in DEV and label the PR** (Dev)
 
@@ -85,8 +97,8 @@ gh pr merge <promotion-pr> --merge --delete-branch
 gh pr edit <n> --add-label promoted-to-qa
 ```
 
-**Deploy QA** runs for subaccount **EbizS4HQa**, space **ebiz-qa**. Jira: DEV COMPLETE; then
-UI/UX and QA test in QA.
+**Deploy QA** runs for subaccount **EbizS4HQa**, space **ebiz-qa**. On the `btp-sim` branch,
+**EbizS4HQa / ebiz-qa** shows `release/1.0.0.0`. Jira: DEV COMPLETE; then UI/UX and QA test in QA.
 
 > To show the simultaneous release, run Scenario 2 now, while 1.0.0.0 is "in QA", and come back
 > to step 7 afterwards.
@@ -104,7 +116,8 @@ gh pr merge <release-pr> --merge
 - the guard checks the merge;
 - the deploy waits on *Review deployments* until the Release Approver approves the `production`
   environment;
-- the deploy goes to **EbizS4HProd**;
+- the deploy goes to **EbizS4HProd**, and **EbizS4HProd / ebiz-prod** shows the merge commit on
+  the `btp-sim` branch;
 - the tag `v1.0.0.0` is created.
 
 ---
@@ -166,7 +179,8 @@ gh pr merge <n> --squash --delete-branch
 
 **Deploy DEV-next** runs: same subaccount **EbizS4HDev**, but the extra space **ebiz-dev-next**.
 Point out that **Deploy DEV** did not run: the DEV default space still runs exactly the 1.0.0.0
-code. The Dev checks the change and adds `verified-in-dev`.
+code. The `btp-sim` branch shows it side by side: **ebiz-dev** keeps the `dev` commit, and
+**ebiz-dev-next** gets the `dev-next` commit. The Dev checks the change and adds `verified-in-dev`.
 
 **5. Cherry-pick into `release/1.1.0.0`** (Release Manager). Same recipe, with milestone
 `1.1.0.0`, from `origin/dev-next`:
@@ -181,7 +195,9 @@ gh pr create --base release/1.1.0.0 --title "chore(release): [S4-900] promote S4
 gh pr merge <promotion-pr> --merge --delete-branch
 ```
 
-**Deploy QA-next** runs for **EbizS4HQa**, space **ebiz-qa-next**. **No merge to `main` yet**: if
+**Deploy QA-next** runs for **EbizS4HQa**, space **ebiz-qa-next**. The `btp-sim` branch now
+shows both releases in QA: 1.0.0.0 in **ebiz-qa** and 1.1.0.0 in **ebiz-qa-next**.
+**No merge to `main` yet**: if
 `release/1.1.0.0` reached `main` now, the production guard would refuse it, because it is not
 `QA_RELEASE_BRANCH`.
 
