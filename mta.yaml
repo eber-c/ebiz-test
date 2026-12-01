@@ -2,7 +2,7 @@ _schema-version: '3.1'
 ID: ebiz-test
 # release/A.B.C.D needs version A.B.C here and in package.json (scripts/ci/release-version.js).
 version: 1.0.0
-description: Demo CAP app that lists S/4HANA customers. Deployment is mocked in this repository.
+description: Demo CAP app that lists S/4HANA customers. Deployment goes to a simulated BTP (scripts/btp-sim).
 parameters:
   enable-parallel-deployments: true
 
