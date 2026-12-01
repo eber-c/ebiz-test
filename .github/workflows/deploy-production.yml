@@ -1,5 +1,5 @@
 # PROD landscape. `main` only receives the current release branch, through a merge-commit PR that
-# the Release Approver approves and merges. Before the (mocked) deploy, the guard proves that:
+# the Release Approver approves and merges. Before the (simulated BTP) deploy, the guard proves that:
 #   - HEAD is a merge whose second parent is the tip of exactly one release/* branch;
 #   - that branch is the current release (QA_RELEASE_BRANCH), not the next one being prepared;
 #   - the merged tree is identical to that release (production gets what QA tested);
@@ -63,6 +63,8 @@ jobs:
 
   deploy:
     needs: guard
+    permissions:
+      contents: write # the simulated BTP records the deployment on the btp-sim branch
     uses: ./.github/workflows/deploy-reusable.yml
     with:
       environment: production

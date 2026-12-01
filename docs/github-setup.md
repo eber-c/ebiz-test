@@ -1,7 +1,9 @@
 # GitHub setup for the demo
 
-Done once by a repository admin, in this order. BTP is mocked, so the environments hold
-**variables** naming the subaccount and space instead of Cloud Foundry secrets.
+Done once by a repository admin, in this order. BTP is simulated (`scripts/btp-sim`), so the
+environments hold **variables** naming the subaccount and space instead of Cloud Foundry
+secrets. The values must exist in [btp-sim/landscape.json](../btp-sim/landscape.json), or the
+simulated `cf target` fails.
 
 ## 1. First push and branches
 
@@ -35,8 +37,13 @@ release merge. That failure is expected.
 | `qa-next` | `release/*` | `EbizS4HQa` | `ebiz-qa-next` | — |
 | `production` | `main` | `EbizS4HProd` | `ebiz-prod` | Required reviewers: the Release Approver; *Prevent self-review* |
 
-The space names are examples for the mock. In the real setup the environments also hold the
+The space names are the simulated ones. In the real setup the environments also hold the
 `CF_*` secrets for that subaccount and space.
+
+The deploy jobs push the simulated landscape to the **`btp-sim`** branch; the first deploy
+creates it. Keep it out of every ruleset, don't make it the default branch, and don't merge it
+anywhere: it has no history in common with the code. The deploy jobs request
+`contents: write` themselves, so the default workflow permission can stay read-only.
 
 ## 4. Settings › Secrets and variables › Actions › Variables (repository)
 

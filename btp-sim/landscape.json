@@ -1,0 +1,45 @@
+{
+  "$comment": "Simulated BTP landscape (BTP is not available for the demo). It mirrors the SAPS-4HANA account structure: what exists here is what `cf target` would find. scripts/btp-sim reads it; deploying to a subaccount or space that is not listed fails the same way Cloud Foundry would.",
+  "globalAccount": "Integra Capital Group",
+  "region": "simulated",
+  "domain": "cfapps.btp-sim.local",
+  "subaccounts": [
+    {
+      "name": "EbizS4HDev",
+      "stage": "DEV",
+      "real": "exists",
+      "spaces": [
+        { "name": "ebiz-dev", "purpose": "default DEV space, deployed from branch dev" },
+        { "name": "ebiz-dev-next", "purpose": "next-release track, deployed from branch dev-next", "temporary": true }
+      ],
+      "subscribers": ["EbizS4HDevSubscribe"]
+    },
+    {
+      "name": "EbizS4HQa",
+      "stage": "QA",
+      "real": "proposed",
+      "spaces": [
+        { "name": "ebiz-qa", "purpose": "current release (QA_RELEASE_BRANCH)" },
+        { "name": "ebiz-qa-next", "purpose": "next release (QA_NEXT_RELEASE_BRANCH)", "temporary": true }
+      ],
+      "subscribers": ["EbizS4HQaSubscribe"]
+    },
+    {
+      "name": "EbizS4HProd",
+      "stage": "PROD",
+      "real": "proposed",
+      "spaces": [
+        { "name": "ebiz-prod", "purpose": "production, deployed from branch main after approval" }
+      ],
+      "subscribers": ["customers' own subaccounts"]
+    }
+  ],
+  "githubEnvironments": {
+    "$comment": "Same values as the BTP_SUBACCOUNT / CF_SPACE variables of each GitHub environment (docs/github-setup.md). Used for local runs: npm run btp:deploy -- dev",
+    "dev": { "subaccount": "EbizS4HDev", "space": "ebiz-dev", "mtaext": "deploy/dev.mtaext" },
+    "dev-next": { "subaccount": "EbizS4HDev", "space": "ebiz-dev-next", "mtaext": "deploy/dev-next.mtaext" },
+    "qa": { "subaccount": "EbizS4HQa", "space": "ebiz-qa", "mtaext": "deploy/qa.mtaext" },
+    "qa-next": { "subaccount": "EbizS4HQa", "space": "ebiz-qa-next", "mtaext": "deploy/qa-next.mtaext" },
+    "production": { "subaccount": "EbizS4HProd", "space": "ebiz-prod", "mtaext": "deploy/prod.mtaext" }
+  }
+}
