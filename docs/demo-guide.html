@@ -236,16 +236,52 @@
   </div>
 </div>
 
-<div class="step">
+<div class="step long">
   <div class="step-head"><div class="num">5</div><div class="step-title">Check it in DEV and label the pull request</div><div class="chips"><span class="chip role">Dev</span><span class="chip web">Browser</span></div></div>
   <div class="step-body">
+    <p>The squash-merge in step 4 started a deploy to DEV by itself. Nobody has to run it. Here you confirm it worked, then mark the ticket as checked.</p>
+
+    <h3>a. Wait for the deploy to finish</h3>
     <ol>
-      <li><span class="ui">Actions</span> tab › <b>Deploy DEV</b> (started by the merge). Wait for the green check.</li>
-      <li>Open the run. The summary names GitHub branch <code>dev</code>, GitHub environment <code>dev</code>, BTP subaccount <span class="btp">EbizS4HDev</span> and CF space <span class="btp">ebiz-dev</span>.</li>
-      <li>Open the job › step <b>Deploy to the simulated BTP</b>. It runs <code>cf target</code>, <code>mbt build</code> and <code>cf deploy</code>, starts the app, and shows the customers it returned.</li>
-      <li><b>BTP cockpit</b> tab › refresh. The row <span class="btp">EbizS4HDev</span> / ebiz-dev shows the squash commit.</li>
-      <li>In the S4-101 PR: <span class="ui">Labels</span> › tick <code>verified-in-dev</code>.</li>
+      <li>Go to the <b>Actions</b> tab. In the list on the left, click <span class="ui">Deploy DEV</span>.</li>
+      <li>The run at the top has the S4-101 PR title. While it runs it shows a yellow circle. Wait about 1–2 minutes until it turns into a <b>green check</b>.</li>
+      <li>Click the run title to open it. Under the job box, find the summary <b>Deployed to EbizS4HDev / ebiz-dev (simulated BTP)</b>.</li>
     </ol>
+    <table>
+      <tr><th style="width:32%">Summary row</th><th>Should say</th></tr>
+      <tr><td>GitHub branch</td><td><code>dev</code></td></tr>
+      <tr><td>GitHub environment</td><td><code>dev</code></td></tr>
+      <tr><td>BTP subaccount</td><td><span class="btp">EbizS4HDev</span></td></tr>
+      <tr><td>CF space</td><td><span class="btp">ebiz-dev</span></td></tr>
+      <tr><td>Commit</td><td>the squash commit from step 4: the top commit in GitHub Desktop's <span class="ui">History</span> on <code>dev</code></td></tr>
+    </table>
+
+    <h3>b. Optional: show what the deploy did</h3>
+    <ol>
+      <li>Still in the run, click the job <span class="ui">deploy / Deploy to dev</span> in the left panel.</li>
+      <li>Click the step <span class="ui">Deploy to the simulated BTP</span> to expand its log. The log has three parts, each starting with <code>[btp-sim]</code>:</li>
+    </ol>
+    <table>
+      <tr><th style="width:32%">Log line</th><th>What it proves</th></tr>
+      <tr><td><code>[btp-sim] cf target …</code></td><td>The subaccount <span class="btp">EbizS4HDev</span> and space <span class="btp">ebiz-dev</span> exist in the landscape.</td></tr>
+      <tr><td><code>[btp-sim] mbt build …</code></td><td><code>mta.yaml</code> and <code>deploy/dev.mtaext</code> are valid, and the app compiles.</td></tr>
+      <tr><td><code>[btp-sim] cf deploy …</code></td><td>The app started and answered <code>GET /customers/Customers</code>. The lines under it list the customers it returned, from the mocked S/4.</td></tr>
+    </table>
+    <p class="note">Nothing goes to a real BTP. The top of the step prints the real commands under <i>The real pipeline would run:</i>, so you can show what a real deploy would run.</p>
+
+    <h3>c. Check the BTP cockpit</h3>
+    <ol>
+      <li>Go to the <b>BTP cockpit</b> tab (<code>/tree/btp-sim</code>) and reload the page (F5).</li>
+      <li>Scroll down to the table under the file list. Find the row <span class="btp">EbizS4HDev</span> | ebiz-dev.</li>
+    </ol>
+    <p class="check">GitHub branch <code>dev</code>, Commit = the first 7 characters of the squash commit, Deployed = a few minutes ago (time in UTC).</p>
+
+    <h3>d. Label the pull request</h3>
+    <ol>
+      <li>Go to the <b>Pull requests</b> tab. The PR is merged, so it is no longer under <i>Open</i>: click <span class="ui">Closed</span> and open the S4-101 PR.</li>
+      <li>In the right sidebar, click the gear next to <span class="ui">Labels</span>. Tick <code>verified-in-dev</code>, then click anywhere outside the menu to save.</li>
+    </ol>
+    <p class="check">the label <code>verified-in-dev</code> under <i>Labels</i> in the sidebar, and a line in the PR timeline saying you added it. The PR is now in the Release Manager's queue for step 6.</p>
     <p class="say">the change now runs in DEV for the subscriber <span class="btp">EbizS4HDevSubscribe</span>. The Dev checks it there and labels the PR. Jira: S4-101 moves to DEV COMPLETE.</p>
   </div>
 </div>
