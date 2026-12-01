@@ -1,7 +1,8 @@
 # Demo script
 
-Two scenarios on the demo app: a regular change that goes all the way to production, and
-next-release work done in parallel.
+For the live walkthrough of one change from `dev` to production, use
+[demo-guide.pdf](demo-guide.pdf) (GitHub Desktop). This script has two scenarios: a regular
+change that goes all the way to production, and next-release work done in parallel.
 
 BTP is not available, so every deploy goes to a **simulated BTP** (`scripts/btp-sim`). The Deploy
 run checks the target subaccount and space, compiles the app, starts it with S/4 mocked and
