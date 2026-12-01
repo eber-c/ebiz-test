@@ -10,7 +10,9 @@
   "scripts": {
     "start": "cds-serve",
     "watch": "cds watch",
-    "test": "node --test"
+    "test": "node --test",
+    "btp:deploy": "node scripts/btp-sim/cli.js deploy",
+    "btp:status": "node scripts/btp-sim/cli.js status"
   },
   "dependencies": {
     "@sap/cds": "^10"

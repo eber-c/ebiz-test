@@ -6,3 +6,4 @@ mta_archives/
 .cdsrc-private.json
 default-env.json
 *.sqlite
+.btp-sim/
