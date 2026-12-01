@@ -60,7 +60,10 @@ npm run btp:status                 # the local landscape (.btp-sim/state.json, n
 | `dev-next` | `dev-next` | **EbizS4HDev** / ebiz-dev-next |
 | `release/A.B.C.D` (`QA_NEXT_RELEASE_BRANCH`) | `qa-next` | **EbizS4HQa** / ebiz-qa-next |
 
-- [docs/demo-script.md](docs/demo-script.md): the two demo scenarios, step by step.
+- [docs/demo-guide.pdf](docs/demo-guide.pdf): the live demo, one change from `dev` to production,
+  with GitHub Desktop and the browser (source: `docs/demo-guide.html`).
+- [docs/demo-script.md](docs/demo-script.md): both scenarios, including next-release work in
+  parallel.
 - [docs/next-release-track.md](docs/next-release-track.md): the rules for parallel next-release
   work, and the switch once the current release ships.
 - [docs/github-setup.md](docs/github-setup.md): environments, variables, rulesets and labels.

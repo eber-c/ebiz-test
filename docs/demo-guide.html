@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<!--
+  Source of docs/demo-guide.pdf. To rebuild the PDF after editing (PowerShell, from the repo root):
+    & "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe" --headless=new --disable-gpu `
+      --no-pdf-header-footer --print-to-pdf="$PWD\docs\demo-guide.pdf" "$PWD\docs\demo-guide.html"
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ebiz-test — Release flow demo guide (GitHub Desktop)</title>
+<style>
+  @page {
+    size: Letter;
+    margin: 0.65in 0.6in 0.7in 0.6in;
+    @bottom-left { content: "ebiz-test · Release flow demo guide"; font: 8pt "Segoe UI", Arial, sans-serif; color: #6b7280; }
+    @bottom-right { content: "Page " counter(page) " of " counter(pages); font: 8pt "Segoe UI", Arial, sans-serif; color: #6b7280; }
+  }
+  @page :first { @bottom-left { content: none; } }
+
+  :root {
+    --navy: #1f2a44; --teal: #0e7c86; --orange: #c77700; --purple: #6e40c9; --blue: #0969da;
+    --vscode: #007acc; --grey: #6b7280; --line: #d9dee7; --soft: #f5f7fa; --ok: #1a7f37; --bad: #cf222e;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { font: 10pt/1.45 "Segoe UI", Arial, sans-serif; color: #1f2328; margin: 0; }
+  h1 { font-size: 24pt; line-height: 1.15; color: var(--navy); margin: 0 0 4pt; }
+  h2 { font-size: 14pt; color: var(--navy); margin: 18pt 0 6pt; padding-bottom: 3pt; border-bottom: 2px solid var(--navy); break-after: avoid; }
+  h3 { font-size: 11pt; color: var(--navy); margin: 10pt 0 4pt; break-after: avoid; }
+  p { margin: 4pt 0; }
+  ul, ol { margin: 4pt 0; padding-left: 18pt; }
+  li { margin: 2pt 0; }
+  code, .mono { font-family: Consolas, "Cascadia Mono", monospace; font-size: 9pt; background: #eef1f5; padding: 0 3pt; border-radius: 3px; }
+  pre { font: 9pt/1.4 Consolas, "Cascadia Mono", monospace; background: #0f172a; color: #e5e7eb; padding: 7pt 9pt; border-radius: 6px; margin: 5pt 0; white-space: pre-wrap; break-inside: avoid; }
+  pre .add { color: #86efac; }
+  table { border-collapse: collapse; width: 100%; margin: 6pt 0; font-size: 9pt; break-inside: avoid; }
+  th { background: var(--navy); color: #fff; text-align: left; font-weight: 600; padding: 4pt 6pt; }
+  td { border-bottom: 1px solid var(--line); padding: 4pt 6pt; vertical-align: top; }
+  tr { break-inside: avoid; }
+  tr:nth-child(even) td { background: var(--soft); }
+  .ui { font-weight: 600; color: #111827; }
+  .gh { color: var(--navy); font-weight: 600; }
+  .btp { color: var(--teal); font-weight: 700; }
+
+  .cover-sub { font-size: 12pt; color: var(--grey); margin: 0 0 12pt; }
+  .facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8pt; margin: 10pt 0; }
+  .fact { border: 1px solid var(--line); border-radius: 6px; padding: 7pt 9pt; background: var(--soft); }
+  .fact b { display: block; color: var(--navy); margin-bottom: 2pt; }
+
+  .legend { display: flex; gap: 14pt; font-size: 8.5pt; color: var(--grey); margin: 2pt 0 8pt; }
+  .legend span::before { content: ""; display: inline-block; width: 10pt; height: 10pt; border-radius: 2px; margin-right: 4pt; vertical-align: -1pt; }
+  .legend .l-gh::before { background: var(--navy); }
+  .legend .l-btp::before { background: var(--teal); }
+  .legend .l-pr::before { background: var(--orange); }
+
+  .step { border: 1px solid var(--line); border-radius: 8px; margin: 12pt 0; overflow: hidden; break-inside: avoid; }
+  .step.long { break-inside: auto; }
+  .step-head { display: flex; align-items: center; gap: 8pt; background: var(--soft); padding: 7pt 10pt; border-bottom: 1px solid var(--line); break-after: avoid; }
+  .num { flex: none; width: 22pt; height: 22pt; border-radius: 50%; background: var(--navy); color: #fff; font-weight: 700; display: flex; align-items: center; justify-content: center; font-size: 11pt; }
+  .step-title { font-weight: 700; font-size: 12pt; color: var(--navy); flex: 1; }
+  .chips { display: flex; gap: 4pt; flex-wrap: wrap; justify-content: flex-end; }
+  .chip { font-size: 7.5pt; font-weight: 700; border-radius: 10px; padding: 1.5pt 7pt; color: #fff; white-space: nowrap; }
+  .role { background: var(--orange); }
+  .desk { background: var(--purple); }
+  .web { background: var(--blue); }
+  .code { background: var(--vscode); }
+  .step-body { padding: 6pt 12pt 8pt; }
+  .step-body > ol > li { margin: 4pt 0; }
+
+  .say, .check, .note, .warn { border-left: 4px solid; border-radius: 4px; padding: 5pt 9pt; margin: 6pt 0; break-inside: avoid; font-size: 9.5pt; }
+  .say { border-color: var(--orange); background: #fff7e8; }
+  .say::before { content: "Say: "; font-weight: 700; color: var(--orange); }
+  .check { border-color: var(--ok); background: #eefbf1; }
+  .check::before { content: "You should see: "; font-weight: 700; color: var(--ok); }
+  .note { border-color: var(--blue); background: #eef5ff; }
+  .warn { border-color: var(--bad); background: #fff0f0; }
+  .where { font-size: 8.5pt; color: var(--grey); margin: 0 0 4pt; }
+  .pb { break-before: page; }
+  .avoid { break-inside: avoid; }
+</style>
+</head>
+<body>
+
+<h1>Release flow demo guide</h1>
+<p class="cover-sub">One change from <code>dev</code> to production in the <b>ebiz-test</b> repository, with GitHub Desktop and the browser</p>
+
+<div class="facts">
+  <div class="fact"><b>What it shows</b>A Dev's change is reviewed, checked in DEV, promoted to QA by cherry-pick, released to <code>main</code> and approved for production.</div>
+  <div class="fact"><b>How long</b>About 25 minutes. Each deploy takes under a minute.</div>
+  <div class="fact"><b>Who</b>One person plays every role. The rulesets need 0 approvals, and you approve the production deploy yourself.</div>
+</div>
+
+<svg viewBox="0 0 1000 300" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Arial, sans-serif" role="img" aria-label="Flow: feature branch on your computer, squash PR into dev deployed to EbizS4HDev, cherry-pick PR into release/1.0.0.0 deployed to EbizS4HQa, merge-commit PR into main deployed to EbizS4HProd after approval">
+  <defs>
+    <marker id="arr" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#c77700"/></marker>
+  </defs>
+  <!-- roles -->
+  <g font-size="13" font-weight="700" fill="#c77700" text-anchor="middle">
+    <text x="105" y="22">Dev</text>
+    <text x="365" y="22">Reviewer · Dev</text>
+    <text x="625" y="22">Release Manager · QA</text>
+    <text x="885" y="22">Release Approver</text>
+  </g>
+  <!-- column boxes -->
+  <g>
+    <rect x="20" y="35" width="170" height="95" rx="8" fill="#1f2a44"/>
+    <rect x="280" y="35" width="170" height="95" rx="8" fill="#1f2a44"/>
+    <rect x="540" y="35" width="170" height="95" rx="8" fill="#1f2a44"/>
+    <rect x="800" y="35" width="170" height="95" rx="8" fill="#1f2a44"/>
+    <rect x="20" y="140" width="170" height="95" rx="8" fill="#9ca3af"/>
+    <rect x="280" y="140" width="170" height="95" rx="8" fill="#0e7c86"/>
+    <rect x="540" y="140" width="170" height="95" rx="8" fill="#0e7c86"/>
+    <rect x="800" y="140" width="170" height="95" rx="8" fill="#0e7c86"/>
+  </g>
+  <g fill="#fff" text-anchor="middle">
+    <g font-size="10" opacity="0.75"><text x="105" y="55">GITHUB BRANCH</text><text x="365" y="55">GITHUB BRANCH</text><text x="625" y="55">GITHUB BRANCH</text><text x="885" y="55">GITHUB BRANCH</text></g>
+    <g font-size="15" font-weight="700" font-family="Consolas, monospace">
+      <text x="105" y="84">feature/…</text><text x="365" y="84">dev</text><text x="625" y="84">release/1.0.0.0</text><text x="885" y="84">main</text>
+    </g>
+    <g font-size="10" opacity="0.8"><text x="105" y="108">from dev</text><text x="365" y="108">environment: dev</text><text x="625" y="108">environment: qa</text><text x="885" y="108">environment: production</text></g>
+    <g font-size="10" opacity="0.75"><text x="105" y="160">WHERE IT RUNS</text><text x="365" y="160">BTP SUBACCOUNT</text><text x="625" y="160">BTP SUBACCOUNT</text><text x="885" y="160">BTP SUBACCOUNT</text></g>
+    <g font-size="16" font-weight="700"><text x="105" y="190">Your computer</text><text x="365" y="190">EbizS4HDev</text><text x="625" y="190">EbizS4HQa</text><text x="885" y="190">EbizS4HProd</text></g>
+    <g font-size="10" opacity="0.85"><text x="105" y="214">cds watch, S/4 mocked</text><text x="365" y="214">CF space ebiz-dev</text><text x="625" y="214">CF space ebiz-qa</text><text x="885" y="214">CF space ebiz-prod</text></g>
+  </g>
+  <!-- arrows -->
+  <g stroke="#c77700" stroke-width="3" fill="none" marker-end="url(#arr)">
+    <path d="M192,82 L276,82"/><path d="M452,82 L536,82"/><path d="M712,82 L796,82"/>
+  </g>
+  <g font-size="11" font-weight="700" fill="#c77700" text-anchor="middle">
+    <text x="235" y="270">PR · squash</text>
+    <text x="495" y="270">PR · cherry-pick</text>
+    <text x="755" y="270">PR · merge commit</text>
+    <text x="755" y="286" font-weight="400" fill="#6b7280">+ approval, tag v1.0.0.0</text>
+  </g>
+  <g stroke="#e5c28a" stroke-dasharray="3 3"><path d="M235,95 L235,256"/><path d="M495,95 L495,256"/><path d="M755,95 L755,256"/></g>
+</svg>
+<div class="legend"><span class="l-gh">GitHub name (branch, environment)</span><span class="l-btp">BTP name (subaccount, CF space): simulated</span><span class="l-pr">pull request between branches</span></div>
+
+<p><b>GitHub names and BTP names are different things.</b> <code>dev</code>, <code>release/1.0.0.0</code> and <code>main</code> are branches of this repository. <span class="btp">EbizS4HDev</span>, <span class="btp">EbizS4HQa</span> and <span class="btp">EbizS4HProd</span> are BTP subaccounts in the global account Integra Capital Group. BTP isn't available for the demo, so each deploy goes to a <b>simulated BTP</b>. The deploy checks the subaccount and space, compiles the app, starts it with S/4 mocked and calls it. It then records the result on the <code>btp-sim</code> branch, which plays the role of the BTP cockpit.</p>
+
+<h3>Where each step happens</h3>
+<table>
+  <tr><th style="width:22%">Tool</th><th>Used for</th></tr>
+  <tr><td><span class="chip desk">GitHub Desktop</span></td><td>Switching and creating branches, committing, publishing, pulling, cherry-picking, starting pull requests</td></tr>
+  <tr><td><span class="chip web">Browser</span></td><td>Pull request details (title, milestone, labels), reviews, merging, Actions runs, the production approval, the <code>btp-sim</code> cockpit</td></tr>
+  <tr><td><span class="chip code">VS Code</span></td><td>Editing one file, and the optional local preview (<code>npx cds watch</code>)</td></tr>
+</table>
+<p class="note">This demo ships release 1.0.0.0, so it runs <b>once</b>. To also show next-release work in parallel, run Scenario 2 of <code>docs/demo-script.md</code> between steps 7 and 8.</p>
+
+<!-- ======================================================= -->
+<h2 class="pb">Before the session</h2>
+
+<div class="step long">
+  <div class="step-head"><div class="num">0</div><div class="step-title">Prepare GitHub Desktop, the repository and the browser</div><div class="chips"><span class="chip desk">GitHub Desktop</span><span class="chip web">Browser</span></div></div>
+  <div class="step-body">
+    <ol>
+      <li><b>Sign in.</b> In GitHub Desktop 3.7 or later: <span class="ui">File › Options › Accounts</span> › sign in to GitHub.com with the account that owns <code>eber-c/ebiz-test</code>.</li>
+      <li><b>Integrations.</b> <span class="ui">File › Options › Integrations</span>: External editor <b>Visual Studio Code</b>, Shell <b>PowerShell</b>.</li>
+      <li><b>Open the repository.</b> <span class="ui">File › Add local repository…</span> and pick the <code>ebiz-test</code> folder. If it isn't on this computer, use <span class="ui">File › Clone repository… › GitHub.com › eber-c/ebiz-test</span>.</li>
+      <li><b>Get the latest <code>dev</code>.</b> <span class="ui">Current Branch</span> › <code>dev</code>, then <span class="ui">Fetch origin</span>, and <span class="ui">Pull origin</span> if it shows.</li>
+      <li><b>Install once</b>, for the local preview in step 2. <span class="ui">Repository › Open in PowerShell</span>, then:
+        <pre>npm ci</pre></li>
+      <li><b>Put the first ticket in the Release Manager's queue.</b> PR #1 (S4-900, the simulated BTP) is already merged into <code>dev</code> and deployed. In the browser, open PR #1 › <span class="ui">Labels</span> (gear) › tick <code>verified-in-dev</code>.</li>
+      <li><b>Open four browser tabs</b> on <code>github.com/eber-c/ebiz-test</code>:
+        <table>
+          <tr><th style="width:22%">Tab</th><th style="width:28%">URL path</th><th>Shows</th></tr>
+          <tr><td>Pull requests</td><td><code>/pulls</code></td><td>PRs, checks, labels, milestones</td></tr>
+          <tr><td>Actions</td><td><code>/actions</code></td><td>Deploy runs and their summaries</td></tr>
+          <tr><td>BTP cockpit</td><td><code>/tree/btp-sim</code></td><td>What runs in each BTP subaccount / CF space</td></tr>
+          <tr><td>Deployments</td><td><code>/deployments</code></td><td>Each GitHub environment's last deploy</td></tr>
+        </table></li>
+    </ol>
+    <p class="warn"><b>Only look at <code>btp-sim</code> in the browser.</b> Never pick it in GitHub Desktop's <span class="ui">Current Branch</span> list. It's a data branch that only holds the landscape. Checking it out removes the app's files from the folder and mixes your uncommitted changes into it.</p>
+    <h3>Starting point</h3>
+    <table>
+      <tr><th>GitHub branch</th><th>Contains</th><th>BTP subaccount / CF space</th></tr>
+      <tr><td><code>dev</code></td><td>demo app + S4-900</td><td><span class="btp">EbizS4HDev</span> / ebiz-dev: deployed</td></tr>
+      <tr><td><code>release/1.0.0.0</code></td><td>demo app only</td><td><span class="btp">EbizS4HQa</span> / ebiz-qa: nothing recorded yet</td></tr>
+      <tr><td><code>main</code></td><td>demo app only</td><td><span class="btp">EbizS4HProd</span> / ebiz-prod: nothing recorded yet</td></tr>
+    </table>
+  </div>
+</div>
+
+<!-- ======================================================= -->
+<h2>Part 1 · From a branch to DEV</h2>
+
+<div class="step">
+  <div class="step-head"><div class="num">1</div><div class="step-title">Create a branch from <code>dev</code></div><div class="chips"><span class="chip role">Dev</span><span class="chip desk">GitHub Desktop</span></div></div>
+  <div class="step-body">
+    <ol>
+      <li><span class="ui">Current Branch</span> › <code>dev</code>. Click <span class="ui">Fetch origin</span>, and <span class="ui">Pull origin</span> if it shows.</li>
+      <li><span class="ui">Branch › New branch…</span> (Ctrl+Shift+N). Name: <code>feature/customer-created-on</code>. If GitHub Desktop asks what to base it on, choose <code>dev</code>. Click <span class="ui">Create branch</span>.</li>
+    </ol>
+    <p class="check">the top bar shows <span class="ui">Current Branch: feature/customer-created-on</span> and <span class="ui">Publish branch</span>.</p>
+    <p class="say">every change starts from <code>dev</code>, never from <code>main</code> or a release branch. Jira ticket S4-101 moves to IN PROGRESS.</p>
+  </div>
+</div>
+
+<div class="step">
+  <div class="step-head"><div class="num">2</div><div class="step-title">Make a small change, try it, commit and publish</div><div class="chips"><span class="chip role">Dev</span><span class="chip code">VS Code</span><span class="chip desk">GitHub Desktop</span></div></div>
+  <div class="step-body">
+    <ol>
+      <li><span class="ui">Repository › Open in Visual Studio Code</span> (Ctrl+Shift+A). In <code>srv/annotations.cds</code>, add one line under <code>AccountGroup</code> in <code>UI.LineItem</code>:
+<pre>    { Value: AccountGroup, Label: 'Account group' },
+<span class="add">    { Value: CreatedOn,    Label: 'Created on' },</span></pre></li>
+      <li><i>Optional preview.</i> In the VS Code terminal run <code>npx cds watch</code>, then open <code>http://localhost:4004</code> › <b>Customers</b> › <i>Fiori preview</i>. The list now has a <b>Created on</b> column. S/4 is mocked, so no destination is needed. Stop it with Ctrl+C.</li>
+      <li>Back in GitHub Desktop, the <span class="ui">Changes</span> tab shows the one-line diff. Summary: <code>WIP: created on column</code> › <span class="ui">Commit to feature/customer-created-on</span>.</li>
+      <li>Click <span class="ui">Publish branch</span>.</li>
+    </ol>
+    <p class="say">commits inside a branch are free: WIP is fine and no ticket number is needed. Only the PR title is checked, because the squash merge turns it into the single commit that lands in <code>dev</code>.</p>
+  </div>
+</div>
+
+<div class="step">
+  <div class="step-head"><div class="num">3</div><div class="step-title">Open the pull request into <code>dev</code></div><div class="chips"><span class="chip role">Dev</span><span class="chip desk">GitHub Desktop</span><span class="chip web">Browser</span></div></div>
+  <div class="step-body">
+    <ol>
+      <li>In GitHub Desktop, click <span class="ui">Preview Pull Request</span>. Check that it merges into base <code>dev</code> and changes 1 file, then click <span class="ui">Create pull request</span>. The browser opens.</li>
+      <li>To show the title check, enter a wrong title on purpose: <code>created on column</code>. Description: <code>Jira: S4-101. Adds a Created on column to the customer list.</code> In the sidebar, set <span class="ui">Milestone</span> to <b>1.0.0.0</b>. Click <span class="ui">Create pull request</span>.</li>
+      <li>The <b>PR title</b> check fails (red ✗). GitHub Desktop also shows the failing check next to <span class="ui">Current Branch</span>.</li>
+      <li>Click <span class="ui">Edit</span> next to the title and change it to:<br><code>feat(customers): [S4-101] show the creation date in the customer list</code><br>Click <span class="ui">Save</span>. The check runs again and passes, together with <b>Tests</b>.</li>
+    </ol>
+    <p class="say">the title follows <code>type(area): [S4-123] description</code>. The milestone is the Jira fix version, and it's how the Release Manager finds the changes for a release. Jira: S4-101 moves to PEER REVIEW.</p>
+  </div>
+</div>
+
+<div class="step">
+  <div class="step-head"><div class="num">4</div><div class="step-title">Review and squash-merge</div><div class="chips"><span class="chip role">Reviewer</span><span class="chip web">Browser</span><span class="chip desk">GitHub Desktop</span></div></div>
+  <div class="step-body">
+    <ol>
+      <li>In the PR, <span class="ui">Files changed › Review changes</span> › comment <code>Reviewed: looks good.</code> › <span class="ui">Comment</span> › <span class="ui">Submit review</span>. GitHub never lets you approve your own PR, so the demo uses a comment. On a real team, a second person clicks <i>Approve</i>.</li>
+      <li>On <span class="ui">Conversation</span>, once the checks are green: <span class="ui">Squash and merge</span> (the only method allowed into <code>dev</code>) › <span class="ui">Confirm squash and merge</span>. GitHub deletes the feature branch.</li>
+      <li>In GitHub Desktop: <span class="ui">Current Branch</span> › <code>dev</code> › <span class="ui">Pull origin</span>. The <span class="ui">History</span> tab shows the squash commit on top, titled with the PR title and number.</li>
+    </ol>
+    <p class="say"><code>dev</code> gets one commit per PR, named after the ticket, so the Release Manager can find it. Nobody can push to <code>dev</code> directly.</p>
+  </div>
+</div>
+
+<div class="step">
+  <div class="step-head"><div class="num">5</div><div class="step-title">Check it in DEV and label the pull request</div><div class="chips"><span class="chip role">Dev</span><span class="chip web">Browser</span></div></div>
+  <div class="step-body">
+    <ol>
+      <li><span class="ui">Actions</span> tab › <b>Deploy DEV</b> (started by the merge). Wait for the green check.</li>
+      <li>Open the run. The summary names GitHub branch <code>dev</code>, GitHub environment <code>dev</code>, BTP subaccount <span class="btp">EbizS4HDev</span> and CF space <span class="btp">ebiz-dev</span>.</li>
+      <li>Open the job › step <b>Deploy to the simulated BTP</b>. It runs <code>cf target</code>, <code>mbt build</code> and <code>cf deploy</code>, starts the app, and shows the customers it returned.</li>
+      <li><b>BTP cockpit</b> tab › refresh. The row <span class="btp">EbizS4HDev</span> / ebiz-dev shows the squash commit.</li>
+      <li>In the S4-101 PR: <span class="ui">Labels</span> › tick <code>verified-in-dev</code>.</li>
+    </ol>
+    <p class="say">the change now runs in DEV for the subscriber <span class="btp">EbizS4HDevSubscribe</span>. The Dev checks it there and labels the PR. Jira: S4-101 moves to DEV COMPLETE.</p>
+  </div>
+</div>
+
+<!-- ======================================================= -->
+<h2>Part 2 · From DEV to QA</h2>
+
+<div class="step long">
+  <div class="step-head"><div class="num">6</div><div class="step-title">Promote to QA by cherry-pick</div><div class="chips"><span class="chip role">Release Manager</span><span class="chip web">Browser</span><span class="chip desk">GitHub Desktop</span></div></div>
+  <div class="step-body">
+    <h3>a. Find what's ready</h3>
+    <p>In the <b>Pull requests</b> tab, paste this into the search box:</p>
+    <pre>is:pr is:merged base:dev label:verified-in-dev -label:promoted-to-qa milestone:1.0.0.0</pre>
+    <p class="check">two PRs: #1 (S4-900) and the S4-101 PR.</p>
+
+    <h3>b. Create the promotion branch from the release</h3>
+    <ol>
+      <li><span class="ui">Fetch origin</span>. <span class="ui">Current Branch</span> › <code>release/1.0.0.0</code>. If it's listed only under the remote branches, selecting it checks it out.</li>
+      <li><span class="ui">Branch › New branch…</span> Name: <code>chore/promote-to-qa-b01</code>. The dialog offers two bases: <code>dev</code> (the default branch) and <code>release/1.0.0.0</code> (the current branch). Select <b>release/1.0.0.0</b>, then click <span class="ui">Create branch</span>.</li>
+    </ol>
+
+    <h3>c. Cherry-pick the two commits</h3>
+    <ol>
+      <li><span class="ui">Current Branch</span> › <code>dev</code> › <span class="ui">History</span> tab.</li>
+      <li>Pick only the commits of the PRs in the queue. Each <code>dev</code> commit ends with its PR number, for example <i>(#1)</i>. Click the S4-101 commit, then Ctrl+click the S4-900 commit <i>(#1)</i>. Right-click › <span class="ui">Cherry-pick 2 commits…</span> › choose <code>chore/promote-to-qa-b01</code> › <span class="ui">Cherry-pick commits</span>. Cherry-pick each commit <b>once</b>. A second copy of the same commit comes out empty.</li>
+      <li>GitHub Desktop switches to <code>chore/promote-to-qa-b01</code>. Its History shows the two commits on top of <i>feat: demo repo</i>, oldest first. Click <span class="ui">Publish branch</span>.</li>
+    </ol>
+    <p class="note"><b>Tracing:</b> the copied commits keep their titles, with the ticket and the <code>dev</code> PR number (for example <i>(#1)</i>), which is how you trace a QA commit back to <code>dev</code>. GitHub Desktop doesn't add git's "(cherry picked from commit …)" line. If your team wants that line, the Release Manager runs <code>git cherry-pick -x &lt;sha&gt; &lt;sha&gt;</code> in <span class="ui">Repository › Open in PowerShell</span> instead.</p>
+
+    <h3>d. Open and merge the promotion PR</h3>
+    <ol>
+      <li><span class="ui">Branch › Preview Pull Request</span>. The base starts as <code>dev</code>: open the base dropdown and select <b><code>release/1.0.0.0</code></b>. It then shows 2 commits. Click <span class="ui">Create pull request</span>.</li>
+      <li>In the browser, check the bar at the top of the page: <b>base: <code>release/1.0.0.0</code></b> ← compare: <code>chore/promote-to-qa-b01</code>. If it says <code>base: dev</code>, change it there before going on.</li>
+      <li>Title: <code>chore(release): [S4-900] promote S4-900 and S4-101 to QA</code>. Description: <code>Cherry-picked from dev: PR #1 (S4-900) and the S4-101 PR.</code> Click <span class="ui">Create pull request</span>.</li>
+      <li>When the checks are green: <span class="ui">Merge pull request</span>. Create a merge commit is the only method allowed into a release branch. Then <span class="ui">Confirm merge</span>.</li>
+      <li>On PR #1 and on the S4-101 PR: <span class="ui">Labels</span> › tick <code>promoted-to-qa</code>.</li>
+    </ol>
+    <p class="warn"><b>A promotion PR into <code>dev</code> is the most common mistake.</b> Its base was left on <code>dev</code>, so nothing reaches QA. Since <code>dev</code> already has those changes, the squash commit it adds is empty. If the PR isn't merged yet, click <span class="ui">Edit</span> next to its title and change the base to <code>release/1.0.0.0</code>. If it was already merged, open a new promotion PR with the right base.</p>
+    <p class="say">only tickets checked in DEV reach QA, and only tickets of this release. Anything else in <code>dev</code> stays out of QA. Release branches change only through a PR.</p>
+  </div>
+</div>
+
+<div class="step">
+  <div class="step-head"><div class="num">7</div><div class="step-title">Test in QA</div><div class="chips"><span class="chip role">QA</span><span class="chip web">Browser</span></div></div>
+  <div class="step-body">
+    <ol>
+      <li><span class="ui">Actions</span> › <b>Deploy QA</b> on <code>release/1.0.0.0</code>. Wait for green. The summary shows GitHub environment <code>qa</code>, BTP subaccount <span class="btp">EbizS4HQa</span> and CF space <span class="btp">ebiz-qa</span>.</li>
+      <li>A <b>Deploy QA-next</b> run shows as <i>skipped</i>. That's expected: no next release is being prepared.</li>
+      <li><b>BTP cockpit</b> › refresh. <span class="btp">EbizS4HQa</span> / ebiz-qa now runs <code>release/1.0.0.0</code>.</li>
+    </ol>
+    <p class="say">QA deploys only the branch named in the repository variable <code>QA_RELEASE_BRANCH</code>. UI/UX review and QA testing happen here. A bug found in QA is fixed in <code>dev</code> and cherry-picked again, the same way.</p>
+  </div>
+</div>
+
+<!-- ======================================================= -->
+<h2>Part 3 · From QA to production</h2>
+
+<div class="step">
+  <div class="step-head"><div class="num">8</div><div class="step-title">Release into <code>main</code></div><div class="chips"><span class="chip role">Release Manager</span><span class="chip desk">GitHub Desktop</span><span class="chip web">Browser</span></div></div>
+  <div class="step-body">
+    <ol>
+      <li>In GitHub Desktop: <span class="ui">Current Branch</span> › <code>release/1.0.0.0</code> › <span class="ui">Pull origin</span>, to get the promotion merge.</li>
+      <li><span class="ui">Branch › Preview Pull Request</span>. The base starts as <code>dev</code>: select <b><code>main</code></b>. The files are exactly the two cherry-picked tickets, which is what QA tested. Click <span class="ui">Create pull request</span>.</li>
+      <li>In the browser, check the bar at the top of the page: <b>base: <code>main</code></b> ← compare: <code>release/1.0.0.0</code>. Then the title: <code>chore(release): [S4-900] release 1.0.0.0</code>. Description: <code>Tickets: S4-900, S4-101. QA sign-off: &lt;link&gt;.</code> Click <span class="ui">Create pull request</span>.</li>
+      <li><i>Optional.</i> Show <span class="ui">Settings › Rules › Rulesets › main</span>: it requires a PR, allows merge commits only, and has no bypass.</li>
+      <li>When the checks are green, the Release Approver clicks <span class="ui">Merge pull request</span>. Merge commit is the only method allowed into <code>main</code>. Then <span class="ui">Confirm merge</span>.</li>
+    </ol>
+    <p class="warn"><b>Keep <code>release/1.0.0.0</code>.</b> If GitHub offers <i>Delete branch</i> after the merge, don't click it. The production guard needs the branch, and its ruleset blocks deleting it.</p>
+  </div>
+</div>
+
+<div class="step">
+  <div class="step-head"><div class="num">9</div><div class="step-title">Approve the production deploy</div><div class="chips"><span class="chip role">Release Approver</span><span class="chip web">Browser</span></div></div>
+  <div class="step-body">
+    <ol>
+      <li><span class="ui">Actions</span> › <b>Deploy PROD</b>. The first job, <b>Check release merge</b>, passes. Open its log and show the three checks:
+        <ul>
+          <li><code>Release merge OK: release/1.0.0.0 @ …, tree identical to main</code>;</li>
+          <li>the branch is <code>QA_RELEASE_BRANCH</code>;</li>
+          <li>the version is 1.0.0 and the tag <code>v1.0.0.0</code> is new.</li>
+        </ul></li>
+      <li><b>Deploy to production</b> waits. Click <span class="ui">Review deployments</span> › tick <b>production</b> › comment <code>QA signed off</code> › <span class="ui">Approve and deploy</span>.</li>
+      <li>The deploy goes to <span class="btp">EbizS4HProd</span> / ebiz-prod. Then <b>Tag the release</b> creates <code>v1.0.0.0</code>.</li>
+    </ol>
+    <p class="say">the guard makes sure production gets exactly what QA tested: the current release branch, merged unchanged, with a new version tag. The approval is the Release Approver's sign-off. Jira: S4-900 and S4-101 move to DONE, and fix version 1.0.0.0 is released.</p>
+  </div>
+</div>
+
+<div class="step">
+  <div class="step-head"><div class="num">10</div><div class="step-title">Show the result</div><div class="chips"><span class="chip web">Browser</span><span class="chip desk">GitHub Desktop</span></div></div>
+  <div class="step-body">
+    <ul>
+      <li><b>BTP cockpit</b> › refresh. Three subaccounts, each running its own GitHub branch:
+        <table>
+          <tr><th>BTP subaccount / CF space</th><th>GitHub branch</th><th>GitHub environment</th></tr>
+          <tr><td><span class="btp">EbizS4HDev</span> / ebiz-dev</td><td><code>dev</code></td><td><code>dev</code></td></tr>
+          <tr><td><span class="btp">EbizS4HQa</span> / ebiz-qa</td><td><code>release/1.0.0.0</code></td><td><code>qa</code></td></tr>
+          <tr><td><span class="btp">EbizS4HProd</span> / ebiz-prod</td><td><code>main</code></td><td><code>production</code></td></tr>
+        </table></li>
+      <li><b>Deployments</b> tab: <code>dev</code>, <code>qa</code> and <code>production</code> with their last deploys. The <b>Tags</b> page (<code>/tags</code>) shows <code>v1.0.0.0</code>.</li>
+      <li>The S4-101 PR carries milestone 1.0.0.0 and both labels, its full history in one place.</li>
+      <li>GitHub Desktop: <span class="ui">Current Branch</span> › <code>main</code> › <span class="ui">Pull origin</span>. History: the release merge commit on top.</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ======================================================= -->
+<h2>If something goes wrong</h2>
+<table style="break-inside: auto">
+  <tr><th style="width:30%">Symptom</th><th style="width:30%">Cause</th><th>Fix</th></tr>
+  <tr><td><i>Merging is blocked</i>, merge button grey</td><td>Required checks still running or failing</td><td>Wait for <b>Tests</b> and <b>PR title</b> to turn green</td></tr>
+  <tr><td><b>PR title</b> check fails</td><td>Title isn't <code>type(area): [S4-123] description</code></td><td><span class="ui">Edit</span> the title in the PR; the check runs again</td></tr>
+  <tr><td>Cherry-pick stops with conflicts</td><td>The release branch differs in that file</td><td>In GitHub Desktop's conflict dialog, <span class="ui">Open in Visual Studio Code</span>, resolve, then <span class="ui">Continue cherry-pick</span>, or <span class="ui">Abort cherry-pick</span></td></tr>
+  <tr><td><span class="ui">Publish branch</span> refused for workflow files</td><td>GitHub Desktop's sign-in lacks the <code>workflow</code> permission</td><td><span class="ui">File › Options › Accounts</span> › sign out and sign in again</td></tr>
+  <tr><td>The promotion went into <code>dev</code> instead of <code>release/1.0.0.0</code></td><td>The PR's base was left on <code>dev</code></td><td>Not merged: <span class="ui">Edit</span> next to the PR title › change the base. Already merged: the commit in <code>dev</code> is empty, so leave it and don't label that PR. Open a new promotion PR with base <code>release/1.0.0.0</code></td></tr>
+  <tr><td>Files vanished from the folder, or GitHub Desktop shows a conflict in <code>README.md</code></td><td><code>btp-sim</code> was picked in <span class="ui">Current Branch</span></td><td>Don't commit anything on <code>btp-sim</code>. Pick <code>dev</code> again and the files come back. If GitHub Desktop shows a conflict, stop and get help before committing</td></tr>
+  <tr><td>Deploy fails at <i>Check the landscape variables</i></td><td>Environment without <code>BTP_SUBACCOUNT</code> / <code>CF_SPACE</code></td><td><span class="ui">Settings › Environments</span> › set both variables (see <code>docs/github-setup.md</code>)</td></tr>
+  <tr><td>Deploy fails at <code>cf target</code>: "Space … not found"</td><td>A variable names a space that isn't in <code>btp-sim/landscape.json</code></td><td>Fix the variable, then <span class="ui">Re-run failed jobs</span></td></tr>
+  <tr><td><b>Deploy QA</b> skipped</td><td>The branch isn't <code>QA_RELEASE_BRANCH</code></td><td><span class="ui">Settings › Secrets and variables › Actions › Variables</span>: <code>QA_RELEASE_BRANCH</code> = <code>release/1.0.0.0</code></td></tr>
+  <tr><td>Production guard: "not the tip of exactly one release/* branch"</td><td>The release branch was deleted, or got a commit after the merge</td><td>Restore the branch from the release PR page, then re-run <b>Deploy PROD</b></td></tr>
+  <tr><td>Production guard: "main differs from release/…"</td><td><code>main</code> contains something QA never tested</td><td>Merge <code>main</code> into the release branch by PR, re-test in QA, then merge again</td></tr>
+  <tr><td>"Tag v1.0.0.0 already exists"</td><td>1.0.0.0 has already shipped</td><td>Expected on a second run. The next demo uses release 1.1.0.0</td></tr>
+  <tr><td><i>Record the deployment</i> fails to push <code>btp-sim</code></td><td>Two deploys recorded at the same moment</td><td><span class="ui">Re-run failed jobs</span></td></tr>
+</table>
+
+<h2>After the demo</h2>
+<p><code>main</code> now holds release 1.0.0.0 and the tag <code>v1.0.0.0</code>, so this exact run can't be repeated. Continuing with release 1.1.0.0 takes three steps:</p>
+<ol>
+  <li>set the version to 1.1.0 in <code>package.json</code> and <code>mta.yaml</code>;</li>
+  <li>cut <code>release/1.1.0.0</code>;</li>
+  <li>switch <code>QA_RELEASE_BRANCH</code> to the new branch.</li>
+</ol>
+<p>The details are in <code>docs/demo-script.md</code> (Scenario 2 and "The switch") and <code>docs/next-release-track.md</code>.</p>
+
+</body>
+</html>
