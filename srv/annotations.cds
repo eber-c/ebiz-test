@@ -14,5 +14,6 @@ annotate CustomerService.Customers with @(
     { Value: ID,           Label: 'Customer' },
     { Value: Name,         Label: 'Name' },
     { Value: AccountGroup, Label: 'Account group' },
+    { Value: CreatedOn,    Label: 'Created On' }
   ]
 );
